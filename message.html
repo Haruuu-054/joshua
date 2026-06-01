@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a120a" />
+    <title>Memory Moment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cinzel:wght@400;500&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+    <style>
+      *, *::before, *::after {
+        margin: 0; padding: 0; box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --ink: #1a120a;
+        --ink-soft: #3d2b1a;
+        --ink-muted: #7a5c44;
+        --parchment: #f7f1e8;
+        --parchment-deep: #e0d3c0;
+        --gold: #b8914a;
+        --gold-light: #d4a96a;
+        --cream: #faf6ef;
+      }
+
+      body {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        background: var(--ink);
+        color: var(--ink);
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      /* LOADING */
+      .loading-overlay {
+        position: fixed; inset: 0;
+        background: var(--ink);
+        display: flex; align-items: center; justify-content: center;
+        z-index: 1000;
+        transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .loading-overlay.fade-out { opacity: 0; pointer-events: none; }
+
+      .loading-mark {
+        display: flex; flex-direction: column; align-items: center; gap: 20px;
+        animation: markFadeIn 0.8s ease-out;
+      }
+
+      @keyframes markFadeIn {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+      }
+
+      .loading-ornament {
+        width: 48px; height: 48px;
+        border: 1px solid rgba(184,145,74,0.4);
+        border-top-color: var(--gold);
+        border-radius: 50%;
+        animation: spin 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .loading-text {
+        font-family: 'Cinzel', serif;
+        color: var(--gold);
+        font-size: 11px;
+        letter-spacing: 0.3em;
+        opacity: 0.7;
+        text-transform: uppercase;
+      }
+
+      /* MAIN WRAPPER */
+      .page {
+        max-width: 680px;
+        margin: 0 auto;
+        background: var(--parchment);
+        min-height: 100vh;
+        position: relative;
+        opacity: 0;
+        transition: opacity 1s ease;
+      }
+      .page.visible { opacity: 1; }
+
+      /* HERO */
+      .hero {
+        background: var(--ink);
+        padding: 56px 40px 48px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(184,145,74,0.12) 0%, transparent 70%);
+        pointer-events: none;
+      }
+
+      .hero-eyebrow {
+        font-family: 'Cinzel', serif;
+        font-size: 10px;
+        letter-spacing: 0.35em;
+        color: var(--gold);
+        text-transform: uppercase;
+        margin-bottom: 24px;
+        opacity: 0;
+        animation: fadeUp 0.8s ease-out 0.2s forwards;
+      }
+
+      .hero-title {
+        font-family: 'Cinzel', serif;
+        font-size: clamp(18px, 4.5vw, 26px);
+        font-weight: 400;
+        color: var(--cream);
+        line-height: 1.45;
+        letter-spacing: 0.04em;
+        margin-bottom: 28px;
+        max-width: 480px;
+        margin-left: auto; margin-right: auto;
+        white-space: pre-line;
+        opacity: 0;
+        animation: fadeUp 0.8s ease-out 0.4s forwards;
+      }
+
+      .hero-ornament {
+        display: flex; align-items: center; justify-content: center; gap: 16px;
+        opacity: 0;
+        animation: fadeUp 0.8s ease-out 0.6s forwards;
+      }
+
+      .ornament-line {
+        flex: 1; max-width: 80px; height: 1px;
+        background: linear-gradient(to right, transparent, var(--gold));
+      }
+      .ornament-line.right {
+        background: linear-gradient(to left, transparent, var(--gold));
+      }
+
+      .ornament-diamond {
+        width: 6px; height: 6px;
+        background: var(--gold);
+        transform: rotate(45deg);
+        flex-shrink: 0;
+      }
+
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* PHOTO */
+      .photo-wrap {
+        background: var(--ink);
+        padding: 40px 36px 48px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .photo-frame {
+        position: relative;
+        max-width: 420px;
+        width: 100%;
+        border-radius: 3px;
+        overflow: hidden;
+        background: #2a1f14;
+        aspect-ratio: 4 / 5;
+        border: 1px solid rgba(184,145,74,0.4);
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+        transition: opacity 1s ease 0.2s, transform 1s cubic-bezier(0.34, 1.1, 0.64, 1) 0.2s;
+      }
+
+      .photo-frame.visible {
+        opacity: 1;
+        transform: none;
+      }
+
+      .photo-frame img {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        display: block;
+        pointer-events: none;
+      }
+
+      /* Corner brackets */
+      .photo-corner {
+        position: absolute;
+        width: 22px; height: 22px;
+        border-color: var(--gold);
+        border-style: solid;
+        opacity: 0.55;
+      }
+      .photo-corner.tl { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+      .photo-corner.tr { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
+      .photo-corner.bl { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
+      .photo-corner.br { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+
+      /* LETTER */
+      .letter-wrap {
+        background: var(--parchment);
+        position: relative;
+      }
+
+      .border-ornament {
+        height: 3px;
+        background: linear-gradient(to right, var(--parchment), var(--gold), var(--parchment-deep), var(--gold), var(--parchment));
+      }
+
+      .letter-inner {
+        padding: 56px 44px 72px;
+        max-width: 600px;
+        margin: 0 auto;
+        position: relative;
+      }
+
+      .letter-inner::before {
+        content: '\201C';
+        position: absolute;
+        top: 28px; left: 28px;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 120px;
+        line-height: 1;
+        color: rgba(184,145,74,0.12);
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .letter-label {
+        font-family: 'Cinzel', serif;
+        font-size: 9px;
+        letter-spacing: 0.4em;
+        color: var(--gold);
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 40px;
+        display: flex; align-items: center; gap: 16px; justify-content: center;
+      }
+
+      .label-dash {
+        flex: 1; max-width: 48px; height: 1px;
+        background: var(--gold);
+        opacity: 0.4;
+      }
+
+      .letter-body {
+        font-family: 'EB Garamond', 'Cormorant Garamond', Georgia, serif;
+        font-size: clamp(17px, 2.5vw, 19px);
+        line-height: 1.85;
+        color: var(--ink-soft);
+        font-weight: 400;
+      }
+
+      .para-block { margin-bottom: 1.6em; }
+      .para-block:last-child { margin-bottom: 0; }
+
+      .para-block:first-child::first-letter {
+        float: left;
+        font-family: 'Cinzel', serif;
+        font-size: 4.2em;
+        line-height: 0.75;
+        padding-right: 10px;
+        padding-top: 6px;
+        color: var(--gold);
+      }
+
+      .letter-closing {
+        margin-top: 48px;
+        padding-top: 32px;
+        border-top: 1px solid rgba(184,145,74,0.25);
+        text-align: right;
+      }
+
+      .closing-text {
+        font-family: 'Cormorant Garamond', serif;
+        font-style: italic;
+        font-size: 18px;
+        color: var(--ink-muted);
+        line-height: 1.7;
+      }
+
+      .closing-name {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 22px;
+        font-weight: 500;
+        color: var(--ink-soft);
+        margin-top: 6px;
+      }
+
+      /* FOOTER */
+      .page-footer {
+        background: var(--ink);
+        padding: 28px 40px;
+        text-align: center;
+      }
+
+      .footer-ornament {
+        display: flex; align-items: center; justify-content: center; gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .footer-line {
+        flex: 1; max-width: 60px; height: 1px;
+        background: rgba(184,145,74,0.3);
+      }
+
+      .footer-diamond {
+        width: 4px; height: 4px;
+        background: var(--gold);
+        transform: rotate(45deg);
+        opacity: 0.6;
+      }
+
+      .footer-text {
+        font-family: 'Cinzel', serif;
+        font-size: 9px;
+        letter-spacing: 0.3em;
+        color: rgba(184,145,74,0.5);
+        text-transform: uppercase;
+      }
+
+      /* SCROLL REVEAL */
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .reveal.in { opacity: 1; transform: none; }
+      .reveal-delay-1 { transition-delay: 0.15s; }
+
+      /* RESPONSIVE */
+      @media (max-width: 600px) {
+        .hero { padding: 44px 28px 40px; }
+        .letter-inner { padding: 44px 28px 60px; }
+        .photo-wrap { padding: 32px 24px 40px; }
+        .letter-inner::before { font-size: 90px; }
+      }
+
+      ::selection { background: rgba(184,145,74,0.25); }
+    </style>
+  </head>
+  <body>
+
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-mark">
+        <div class="loading-ornament"></div>
+        <div class="loading-text">Loading</div>
+      </div>
+    </div>
+
+    <div class="page" id="page">
+
+      <header class="hero">
+        <div class="hero-eyebrow">A Graduation Tribute</div>
+        <h1 class="hero-title" id="heroTitle"></h1>
+        <div class="hero-ornament">
+          <div class="ornament-line"></div>
+          <div class="ornament-diamond"></div>
+          <div class="ornament-diamond" style="opacity:0.5;width:4px;height:4px;"></div>
+          <div class="ornament-diamond"></div>
+          <div class="ornament-line right"></div>
+        </div>
+      </header>
+
+      <div class="photo-wrap">
+        <div class="photo-frame" id="photoFrame">
+          <img src="images/img1.jpg" alt="A cherished memory" id="photoImg" />
+          <div class="photo-corner tl"></div>
+          <div class="photo-corner tr"></div>
+          <div class="photo-corner bl"></div>
+          <div class="photo-corner br"></div>
+        </div>
+      </div>
+
+      <div class="letter-wrap">
+        <div class="border-ornament"></div>
+        <div class="letter-inner">
+          <div class="letter-label">
+            <div class="label-dash"></div>
+            A Letter of Gratitude
+            <div class="label-dash"></div>
+          </div>
+          <div class="letter-body reveal" id="letterBody"></div>
+          <div class="letter-closing reveal reveal-delay-1" id="letterClosing"></div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <div class="footer-ornament">
+          <div class="footer-line"></div>
+          <div class="footer-diamond"></div>
+          <div class="footer-line"></div>
+        </div>
+        <div class="footer-text">With all my love and deepest gratitude</div>
+      </footer>
+
+    </div>
+
+    <script>
+      const memoryData = {
+        title: "My Simple Token of\nAppreciation and Love",
+        image: "images/img1.jpg",
+        paragraphs: [
+          "To my beloved family,",
+          "Words can never fully express the gratitude I feel for everything you have done for me. This achievement is not mine alone—it is a reflection of your endless love, unwavering support, and countless sacrifices that made it possible for me to reach this milestone and proudly earn my degree.",
+          "To my parents, Emelyn and Charlie Garcia, thank you for working tirelessly and making sacrifices from over 5,038 miles away just to provide me with the opportunities and education I have today. Although distance separated us, your love, encouragement, and faith in me were always felt. During moments when I doubted myself, your words gave me strength. During difficult times, your sacrifices reminded me why I needed to keep moving forward. Every step I took toward graduation was made possible because of your hard work, dedication, and unconditional love.",
+          "To my dear grandmother, Cristeta Cajontoy, thank you for becoming my guiding light and second parent while my parents were away. Your care, patience, guidance, and sacrifices shaped me into the person I am today. You stood beside me through every challenge, celebrated every achievement, and reminded me to never give up on my dreams. I will forever be grateful for the love and support you gave so selflessly.",
+          "To my aunts, Jocelyn and Mamaneng, thank you for your constant encouragement, understanding, and care throughout this journey. Your support provided comfort during difficult moments and motivated me to continue striving for success.",
+          "Because of all of you, I was able to overcome challenges, persevere through hardships, and reach the finish line. This graduation is not only a celebration of my efforts but also a tribute to the sacrifices, love, and faith that you have given me throughout the years.",
+          "Thank you for believing in me even when I struggled to believe in myself. Thank you for your endless love, care, and support. I dedicate this achievement to you, and I will carry your sacrifices and lessons with me wherever life takes me.",
+        ],
+        closing: {
+          line: "With all my love and deepest gratitude,",
+          name: "Your grateful son and grandson"
+        }
+      };
+
+      function esc(s) {
+        return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+
+      function init() {
+        document.getElementById('heroTitle').textContent = memoryData.title;
+
+        const body = document.getElementById('letterBody');
+        body.innerHTML = memoryData.paragraphs.map(p =>
+          `<div class="para-block">${esc(p)}</div>`
+        ).join('');
+
+        document.getElementById('letterClosing').innerHTML = `
+          <div class="closing-text">${esc(memoryData.closing.line)}</div>
+          <div class="closing-name">${esc(memoryData.closing.name)}</div>
+        `;
+
+        const img = document.getElementById('photoImg');
+        const frame = document.getElementById('photoFrame');
+        img.onload = () => frame.classList.add('visible');
+        img.onerror = () => frame.classList.add('visible');
+        if (img.complete) frame.classList.add('visible');
+
+        const loadingEl = document.getElementById('loadingOverlay');
+        const page = document.getElementById('page');
+        setTimeout(() => {
+          loadingEl.classList.add('fade-out');
+          page.classList.add('visible');
+          setTimeout(() => loadingEl.remove(), 1200);
+        }, 500);
+
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    </script>
+  </body>
+</html>
